@@ -328,7 +328,13 @@ async def unhandled_exception_handler(request, exc):
 
 
 if __name__ == "__main__":
+    import os
     import uvicorn
+    port = int(os.environ.get("PORT", 8000))
+    # Bind 0.0.0.0 so this also works unmodified on Render/Railway/etc.,
+    # which route external traffic to the container on $PORT. Locally this
+    # still opens at http://127.0.0.1:<port>.
+    host = os.environ.get("HOST", "0.0.0.0")
     print("\nAI Trading Assistant is starting...")
-    print("Open http://127.0.0.1:8000 in your browser once it says 'Application startup complete'.\n")
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    print(f"Open http://127.0.0.1:{port} in your browser once it says 'Application startup complete'.\n")
+    uvicorn.run(app, host=host, port=port)

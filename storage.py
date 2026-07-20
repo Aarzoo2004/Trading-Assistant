@@ -7,12 +7,18 @@ touching the API layer if you ever need multi-user support.
 """
 
 import json
+import os
 import uuid
 from pathlib import Path
 from datetime import datetime
 
-DATA_DIR = Path(__file__).parent / "data"
-DATA_DIR.mkdir(exist_ok=True)
+# Locally this is just ./data next to the code. On a host with an ephemeral
+# filesystem (e.g. a serverless platform) you'd need external storage instead
+# — but on Render/Railway-style hosts, set DATA_DIR to a mounted persistent
+# disk path (e.g. /data) so the watchlist/paper trades/alerts survive
+# restarts and deploys instead of resetting to DEFAULT_WATCHLIST each time.
+DATA_DIR = Path(os.environ.get("DATA_DIR") or (Path(__file__).parent / "data"))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 WATCHLIST_FILE = DATA_DIR / "watchlist.json"
 PAPER_TRADES_FILE = DATA_DIR / "paper_trades.json"
