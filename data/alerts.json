@@ -1,0 +1,170 @@
+[
+  {
+    "id": "c4f8ea47",
+    "ticker": "TSLA",
+    "name": "Tesla Inc.",
+    "message": "TSLA flipped from Bearish to Neutral (36/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T20:45:48.117016"
+  },
+  {
+    "id": "6955d19e",
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "message": "GOOGL flipped from Bullish to Neutral (58/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T20:45:48.083647"
+  },
+  {
+    "id": "bab15d45",
+    "ticker": "XRP-USD",
+    "name": "XRP",
+    "message": "XRP-USD flipped from Neutral to Bullish (67/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T20:39:59.929355"
+  },
+  {
+    "id": "13bb2819",
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "message": "GOOGL flipped from Neutral to Bullish (68/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T20:39:59.908507"
+  },
+  {
+    "id": "c1e59301",
+    "ticker": "TSLA",
+    "name": "Tesla Inc.",
+    "message": "TSLA flipped from Neutral to Bearish (35/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T20:39:59.860890"
+  },
+  {
+    "id": "37d93ce0",
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "message": "GOOGL flipped from Bullish to Neutral (58/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T20:22:24.610882"
+  },
+  {
+    "id": "39c6f47a",
+    "ticker": "TSLA",
+    "name": "Tesla Inc.",
+    "message": "TSLA flipped from Bearish to Neutral (40/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:58:42.793631"
+  },
+  {
+    "id": "99a28225",
+    "ticker": "NVDA",
+    "name": "NVIDIA Corp.",
+    "message": "NVDA flipped from Neutral to Bullish (70/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:53:23.669398"
+  },
+  {
+    "id": "58301878",
+    "ticker": "NVDA",
+    "name": "NVIDIA Corp.",
+    "message": "NVDA flipped from Bullish to Neutral (64/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:50:49.704518"
+  },
+  {
+    "id": "f48e3540",
+    "ticker": "PYPL",
+    "name": "PYPL",
+    "message": "PYPL flipped from Neutral to Bullish (67/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:44:20.691976"
+  },
+  {
+    "id": "51a4cd07",
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "message": "GOOGL flipped from Neutral to Bullish (68/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:35:37.780091"
+  },
+  {
+    "id": "585612e2",
+    "ticker": "MSFT",
+    "name": "Microsoft Corp.",
+    "message": "MSFT flipped from Neutral to Bullish (70/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:20:19.586322"
+  },
+  {
+    "id": "0e913c4f",
+    "ticker": "AMZN",
+    "name": "Amazon.com Inc.",
+    "message": "AMZN flipped from Neutral to Bullish (70/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:14:14.018830"
+  },
+  {
+    "id": "587993c1",
+    "ticker": "MSFT",
+    "name": "Microsoft Corp.",
+    "message": "MSFT flipped from Bullish to Neutral (63/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:14:13.998337"
+  },
+  {
+    "id": "a268cd6d",
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "message": "GOOGL flipped from Bearish to Neutral (60/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:14:13.962517"
+  },
+  {
+    "id": "a5b617a7",
+    "ticker": "NVDA",
+    "name": "NVIDIA Corp.",
+    "message": "NVDA flipped from Neutral to Bullish (70/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T19:00:24.845442"
+  },
+  {
+    "id": "1edeb6a2",
+    "ticker": "BTC-USD",
+    "name": "Bitcoin",
+    "message": "BTC-USD flipped from Neutral to Bullish (77/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T18:57:06.231277"
+  },
+  {
+    "id": "294b34d7",
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "message": "GOOGL flipped from Neutral to Bearish (30/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T18:57:06.189182"
+  },
+  {
+    "id": "0ca899fc",
+    "ticker": "BTC-USD",
+    "name": "Bitcoin",
+    "message": "BTC-USD flipped from Bullish to Neutral (62/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T18:22:27.651932"
+  },
+  {
+    "id": "6c1226fa",
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "message": "GOOGL flipped from Bearish to Neutral (38/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T14:06:31.275824"
+  },
+  {
+    "id": "ce2952e9",
+    "ticker": "BTC-USD",
+    "name": "Bitcoin",
+    "message": "BTC-USD flipped from Bullish to Neutral (62/100)",
+    "level": "alert",
+    "created_at": "2026-07-20T13:57:15.133756"
+  }
+]

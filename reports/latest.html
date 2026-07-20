@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Trading Assistant — Morning Report</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #12151c;
+    --panel-2: #171b24;
+    --border: #22262f;
+    --text: #e7e9ee;
+    --text-dim: #9aa0ac;
+    --accent: #6366f1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 32px 24px 64px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    flex-wrap: wrap; gap: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px; margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.5px; }
+  header .sub { color: var(--text-dim); font-size: 14px; }
+  .disclaimer-pill {
+    font-size: 11px; color: var(--text-dim); background: var(--panel);
+    border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px;
+  }
+  .summary-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    margin-bottom: 36px;
+  }
+  .summary-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .summary-box .big { font-size: 26px; font-weight: 700; }
+  .summary-box .lab { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  section { margin-bottom: 40px; }
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .section-head h2 { margin: 0; font-size: 19px; }
+  .section-sub { color: var(--text-dim); font-size: 13px; }
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; display: flex; flex-direction: column;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .ticker { font-size: 17px; font-weight: 700; }
+  .name { font-size: 12px; color: var(--text-dim); }
+  .badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .price-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .price { font-size: 22px; font-weight: 700; }
+  .change { font-size: 13px; font-weight: 600; }
+  .score-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .score-label { color: var(--text-dim); }
+  .score-value { font-weight: 700; }
+  .score-track { height: 6px; background: #23272f; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+  .score-fill { height: 100%; border-radius: 4px; }
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    background: var(--panel-2); border-radius: 10px; padding: 10px 8px; margin-bottom: 12px;
+  }
+  .metric { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .m-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; }
+  .m-val { font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+  .explanation { font-size: 13px; line-height: 1.5; color: #c7cad1; margin: 0 0 14px; flex-grow: 1; }
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .level { display: flex; justify-content: space-between; font-size: 12px; background: var(--panel-2); padding: 7px 10px; border-radius: 8px; }
+  .l-label { color: var(--text-dim); }
+  .l-val { font-weight: 600; }
+  .l-val.stop { color: #f87171; }
+  .l-val.target { color: #4ade80; }
+  .asof { font-size: 10.5px; color: #5b616c; margin-top: 4px; }
+  footer {
+    margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-dim); line-height: 1.6;
+  }
+  .top-pick {
+    background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(99,102,241,0.03));
+    border: 1px solid rgba(99,102,241,0.35); border-radius: 14px; padding: 18px 20px; margin-bottom: 36px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .top-pick .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 700; }
+  .top-pick .ticker-big { font-size: 20px; font-weight: 700; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AI Trading Assistant — Morning Report</h1>
+      <div class="sub">Monday, July 20, 2026 · 13 assets scanned · stocks + crypto</div>
+    </div>
+    <div class="disclaimer-pill">Decision support only — not financial advice</div>
+  </header>
+
+  <div class="summary-bar">
+    <div class="summary-box"><div class="big" style="color:#16a34a">2</div><div class="lab">Bullish signals</div></div>
+    <div class="summary-box"><div class="big" style="color:#dc2626">2</div><div class="lab">Bearish signals</div></div>
+    <div class="summary-box"><div class="big" style="color:#a1a1aa">9</div><div class="lab">Neutral / mixed</div></div>
+    <div class="summary-box"><div class="big">13</div><div class="lab">Total scanned</div></div>
+  </div>
+
+  <div class="top-pick">
+    <div>
+      <div class="label">Highest-conviction setup today</div>
+      <div class="ticker-big">META — Meta Platforms Inc. · 71/100 Bullish</div>
+    </div>
+    <div style="max-width:520px;font-size:13px;color:#c7cad1">META scores 71/100 (Bullish). It has moved -3.5% over the last 5 sessions and +13.8% over the last 20. Price ($646.01) is above both its 20-day ($605.25) and 50-day ($604.23) moving averages, confirming an established uptrend. MACD is above its signal line, a bullish momentum signal. RSI at 57 shows healthy bullish momentum without being overbought.</div>
+  </div>
+
+  
+    <section>
+      <div class="section-head">
+        <h2>Stocks</h2>
+        <span class="section-sub">8 tickers · ranked by AI confidence score</span>
+      </div>
+      <div class="card-grid">
+        
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">META</div>
+          <div class="name">Meta Platforms Inc.</div>
+        </div>
+        <div class="badge" style="color:#16a34a;background:rgba(22,163,74,0.14);border:1px solid #16a34a55">Bullish</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$646.01</span>
+        <span class="change" style="color:#dc2626">-2.79% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#16a34a">71/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:71%;background:#16a34a"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">57</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">1.1x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">META scores 71/100 (Bullish). It has moved -3.5% over the last 5 sessions and +13.8% over the last 20. Price ($646.01) is above both its 20-day ($605.25) and 50-day ($604.23) moving averages, confirming an established uptrend. MACD is above its signal line, a bullish momentum signal. RSI at 57 shows healthy bullish momentum without being overbought.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$644.07 – $649.24</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$606.49</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$685.53</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$725.06</span></div>
+      </div>
+      <div class="asof">As of Jul 17, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">AAPL</div>
+          <div class="name">Apple Inc.</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$333.74</span>
+        <span class="change" style="color:#16a34a">+0.14% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">64/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:64%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">72</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.9x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">AAPL scores 64/100 (Neutral) — signals are mixed. It has moved +5.8% over the last 5 sessions and +12.8% over the last 20. Price ($333.74) is above both its 20-day ($305.52) and 50-day ($302.63) moving averages, confirming an established uptrend. MACD is above its signal line, a bullish momentum signal. RSI at 72 is in overbought territory, raising pullback risk.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$332.07 – $335.41</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$323.98</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$343.50</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$351.63</span></div>
+      </div>
+      <div class="asof">As of Jul 17, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">MSFT</div>
+          <div class="name">Microsoft Corp.</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$393.82</span>
+        <span class="change" style="color:#dc2626">-1.82% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">64/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:64%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">52</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.7x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">MSFT scores 64/100 (Neutral) — signals are mixed. It has moved +2.3% over the last 5 sessions and +3.9% over the last 20. Price is above its 20-day average ($381.16) but the longer-term trend is still mixed. MACD is above its signal line, a bullish momentum signal. RSI at 52 shows healthy bullish momentum without being overbought.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$391.85 – $395.79</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$379.30</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$408.34</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$420.44</span></div>
+      </div>
+      <div class="asof">As of Jul 17, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">AMZN</div>
+          <div class="name">Amazon.com Inc.</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$247.23</span>
+        <span class="change" style="color:#dc2626">-1.06% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">64/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:64%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">51</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.7x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">AMZN scores 64/100 (Neutral) — signals are mixed. It has moved +0.8% over the last 5 sessions and +4.1% over the last 20. Price is above its 20-day average ($242.06) but the longer-term trend is still mixed. MACD is above its signal line, a bullish momentum signal. RSI at 51 shows healthy bullish momentum without being overbought.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$245.99 – $248.47</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$238.12</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$256.34</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$263.93</span></div>
+      </div>
+      <div class="asof">As of Jul 17, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">NVDA</div>
+          <div class="name">NVIDIA Corp.</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$202.81</span>
+        <span class="change" style="color:#dc2626">-2.21% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">58/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:58%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">48</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">1.0x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">NVDA scores 58/100 (Neutral) — signals are mixed. It has moved -3.9% over the last 5 sessions and -0.9% over the last 20. Price is above its 20-day average ($202.12) but the longer-term trend is still mixed. MACD is above its signal line, a bullish momentum signal. RSI at 48 is soft but not yet oversold.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$201.80 – $203.82</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$193.84</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$211.78</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$219.26</span></div>
+      </div>
+      <div class="asof">As of Jul 17, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">AMD</div>
+          <div class="name">Advanced Micro Devices</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$495.76</span>
+        <span class="change" style="color:#dc2626">-1.03% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">39/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:39%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">46</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bearish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">1.1x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">High</span></div>
+      </div>
+
+      <p class="explanation">AMD scores 39/100 (Neutral) — signals are mixed. It has moved -11.1% over the last 5 sessions and -3.3% over the last 20. Price is below its 20-day average ($533.02), a short-term headwind. MACD is below its signal line, a bearish momentum signal. RSI at 46 is soft but not yet oversold.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$493.28 – $498.24</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$450.51</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$541.01</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$578.73</span></div>
+      </div>
+      <div class="asof">As of Jul 17, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">TSLA</div>
+          <div class="name">Tesla Inc.</div>
+        </div>
+        <div class="badge" style="color:#dc2626;background:rgba(220,38,38,0.14);border:1px solid #dc262655">Bearish</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$380.84</span>
+        <span class="change" style="color:#dc2626">-2.61% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#dc2626">29/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:29%;background:#dc2626"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">43</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bearish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.7x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">TSLA scores 29/100 (Bearish). It has moved -6.6% over the last 5 sessions and -3.9% over the last 20. Price ($380.84) is below both its 20-day ($397.85) and 50-day ($409.80) moving averages, confirming an established downtrend. MACD is below its signal line, a bearish momentum signal. RSI at 43 is soft but not yet oversold.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$378.94 – $381.98</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$406.17</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$355.51</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$330.18</span></div>
+      </div>
+      <div class="asof">As of Jul 17, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">GOOGL</div>
+          <div class="name">Alphabet Inc.</div>
+        </div>
+        <div class="badge" style="color:#dc2626;background:rgba(220,38,38,0.14);border:1px solid #dc262655">Bearish</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$346.77</span>
+        <span class="change" style="color:#dc2626">-2.17% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#dc2626">29/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:29%;background:#dc2626"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">42</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bearish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.8x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">GOOGL scores 29/100 (Bearish). It has moved -2.9% over the last 5 sessions and -4.7% over the last 20. Price ($346.77) is below both its 20-day ($355.90) and 50-day ($370.49) moving averages, confirming an established downtrend. MACD is below its signal line, a bearish momentum signal. RSI at 42 is soft but not yet oversold.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$345.04 – $347.81</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$364.30</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$329.24</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$311.70</span></div>
+      </div>
+      <div class="asof">As of Jul 17, 2026 close</div>
+    </div>
+      </div>
+    </section>
+  
+    <section>
+      <div class="section-head">
+        <h2>Crypto</h2>
+        <span class="section-sub">5 assets · ranked by AI confidence score</span>
+      </div>
+      <div class="card-grid">
+        
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">ETH-USD</div>
+          <div class="name">Ethereum</div>
+        </div>
+        <div class="badge" style="color:#16a34a;background:rgba(22,163,74,0.14);border:1px solid #16a34a55">Bullish</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$1,875.84</span>
+        <span class="change" style="color:#16a34a">+0.78% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#16a34a">71/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:71%;background:#16a34a"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">60</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.7x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">ETH-USD scores 71/100 (Bullish). It has moved -0.7% over the last 5 sessions and +16.5% over the last 20. Price ($1,875.84) is above both its 20-day ($1,782.97) and 50-day ($1,734.71) moving averages, confirming an established uptrend. MACD is above its signal line, a bullish momentum signal. RSI at 60 shows healthy bullish momentum without being overbought.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$1,870.21 – $1,885.22</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$1,773.47</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$1,978.21</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$2,080.59</span></div>
+      </div>
+      <div class="asof">As of Jul 20, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">BTC-USD</div>
+          <div class="name">Bitcoin</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$64,805.35</span>
+        <span class="change" style="color:#16a34a">+0.01% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">63/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:63%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">55</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.6x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">BTC-USD scores 63/100 (Neutral) — signals are mixed. It has moved -0.2% over the last 5 sessions and +7.8% over the last 20. Price is above its 20-day average ($63,142.86) but the longer-term trend is still mixed. MACD is above its signal line, a bullish momentum signal. RSI at 55 shows healthy bullish momentum without being overbought.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$64,481.32 – $65,129.38</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$62,724.24</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$66,886.46</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$68,620.72</span></div>
+      </div>
+      <div class="asof">As of Jul 20, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">SOL-USD</div>
+          <div class="name">Solana</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$76.79</span>
+        <span class="change" style="color:#16a34a">+1.76% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">45/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:45%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">52</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bearish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.7x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">SOL-USD scores 45/100 (Neutral) — signals are mixed. It has moved -1.3% over the last 5 sessions and +2.5% over the last 20. Price is below its 20-day average ($77.97), a short-term headwind. MACD is below its signal line, a bearish momentum signal. RSI at 52 shows healthy bullish momentum without being overbought.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$76.41 – $77.17</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$73.36</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$80.22</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$83.08</span></div>
+      </div>
+      <div class="asof">As of Jul 20, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">XRP-USD</div>
+          <div class="name">XRP</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$1.1000</span>
+        <span class="change" style="color:#16a34a">+0.72% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">43/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:43%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">48</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.6x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">XRP-USD scores 43/100 (Neutral) — signals are mixed. It has moved -1.0% over the last 5 sessions and +4.0% over the last 20. Price ($1.10) is below both its 20-day ($1.10) and 50-day ($1.13) moving averages, confirming an established downtrend. MACD is above its signal line, a bullish momentum signal. RSI at 48 is soft but not yet oversold.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$1.0945 – $1.1055</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$1.0581</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$1.1419</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$1.1769</span></div>
+      </div>
+      <div class="asof">As of Jul 20, 2026 close</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ticker">BNB-USD</div>
+          <div class="name">BNB</div>
+        </div>
+        <div class="badge" style="color:#a1a1aa;background:rgba(161,161,170,0.14);border:1px solid #a1a1aa55">Neutral</div>
+      </div>
+
+      <div class="price-row">
+        <span class="price">$570.50</span>
+        <span class="change" style="color:#16a34a">+0.04% today</span>
+      </div>
+
+      <div class="score-row">
+        <span class="score-label">AI Confidence Score</span>
+        <span class="score-value" style="color:#a1a1aa">41/100</span>
+      </div>
+      
+    <div class="score-track">
+      <div class="score-fill" style="width:41%;background:#a1a1aa"></div>
+    </div>
+
+      <div class="metrics">
+        <div class="metric"><span class="m-label">RSI(14)</span><span class="m-val">47</span></div>
+        <div class="metric"><span class="m-label">MACD</span><span class="m-val">Bullish cross</span></div>
+        <div class="metric"><span class="m-label">Volume</span><span class="m-val">0.8x avg</span></div>
+        <div class="metric"><span class="m-label">Risk</span><span class="m-val">Medium</span></div>
+      </div>
+
+      <p class="explanation">BNB-USD scores 41/100 (Neutral) — signals are mixed. It has moved -1.9% over the last 5 sessions and +2.1% over the last 20. Price ($570.50) is below both its 20-day ($571.16) and 50-day ($586.80) moving averages, confirming an established downtrend. MACD is above its signal line, a bullish momentum signal. RSI at 47 is soft but not yet oversold.</p>
+
+      <div class="levels">
+        <div class="level"><span class="l-label">Entry</span><span class="l-val">$567.65 – $573.35</span></div>
+        <div class="level"><span class="l-label">Stop-loss</span><span class="l-val stop">$553.32</span></div>
+        <div class="level"><span class="l-label">Target 1</span><span class="l-val target">$587.68</span></div>
+        <div class="level"><span class="l-label">Target 2</span><span class="l-val target">$602.00</span></div>
+      </div>
+      <div class="asof">As of Jul 20, 2026 close</div>
+    </div>
+      </div>
+    </section>
+
+  <footer>
+    <strong>How this works:</strong> each score blends trend (35%), momentum via RSI/MACD (30%), mean-reversion position within Bollinger Bands (15%), and volume confirmation (20%) into a single 0–100 confidence score, computed from real daily OHLCV price history. Entry ranges, stop-losses, and targets are derived from each asset's 14-day Average True Range (ATR).<br><br>
+    <strong>Disclaimer:</strong> This report is generated for personal, informational use only and does not constitute investment advice. Past price action and technical indicators do not guarantee future results. Always size positions according to your own risk tolerance.
+  </footer>
+</div>
+</body>
+</html>

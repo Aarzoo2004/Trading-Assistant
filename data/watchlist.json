@@ -1,0 +1,86 @@
+[
+  {
+    "ticker": "AAPL",
+    "name": "Apple Inc.",
+    "asset_class": "stock",
+    "sector": "Technology"
+  },
+  {
+    "ticker": "MSFT",
+    "name": "Microsoft Corp.",
+    "asset_class": "stock",
+    "sector": "Technology"
+  },
+  {
+    "ticker": "NVDA",
+    "name": "NVIDIA Corp.",
+    "asset_class": "stock",
+    "sector": "Technology"
+  },
+  {
+    "ticker": "AMZN",
+    "name": "Amazon.com Inc.",
+    "asset_class": "stock",
+    "sector": "Consumer Discretionary"
+  },
+  {
+    "ticker": "TSLA",
+    "name": "Tesla Inc.",
+    "asset_class": "stock",
+    "sector": "Consumer Discretionary"
+  },
+  {
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "asset_class": "stock",
+    "sector": "Communication Services"
+  },
+  {
+    "ticker": "META",
+    "name": "Meta Platforms Inc.",
+    "asset_class": "stock",
+    "sector": "Communication Services"
+  },
+  {
+    "ticker": "AMD",
+    "name": "Advanced Micro Devices",
+    "asset_class": "stock",
+    "sector": "Technology"
+  },
+  {
+    "ticker": "BTC-USD",
+    "name": "Bitcoin",
+    "asset_class": "crypto",
+    "sector": "Crypto"
+  },
+  {
+    "ticker": "ETH-USD",
+    "name": "Ethereum",
+    "asset_class": "crypto",
+    "sector": "Crypto"
+  },
+  {
+    "ticker": "SOL-USD",
+    "name": "Solana",
+    "asset_class": "crypto",
+    "sector": "Crypto"
+  },
+  {
+    "ticker": "BNB-USD",
+    "name": "BNB",
+    "asset_class": "crypto",
+    "sector": "Crypto"
+  },
+  {
+    "ticker": "XRP-USD",
+    "name": "XRP",
+    "asset_class": "crypto",
+    "sector": "Crypto"
+  },
+  {
+    "ticker": "PYPL",
+    "name": "PYPL",
+    "asset_class": "stock",
+    "sector": "Unknown"
+  }
+]

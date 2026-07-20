@@ -1,0 +1,18 @@
+[
+  {
+    "id": "292cbe69",
+    "ticker": "UPS",
+    "name": "United Parcel Service",
+    "direction": "Bullish",
+    "entry_price": 117.72000122070312,
+    "stop_loss": 113.50375728086534,
+    "target1": 121.9362451605409,
+    "target2": 126.15248910037869,
+    "size": 1.0,
+    "status": "open",
+    "opened_at": "2026-07-20T08:04:55.889990",
+    "closed_at": null,
+    "exit_price": null,
+    "pnl_pct": null
+  }
+]

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Trading Assistant</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem("theme") || "light";
+    document.documentElement.setAttribute("data-theme", saved);
+  })();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-name">AI Trading Assistant</div>
+        <div class="brand-sub">Plain-English market signals</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" data-tab="dashboard"><span class="nav-icon">◆</span> Dashboard</div>
+      <div class="nav-item" data-tab="scanner"><span class="nav-icon">▤</span> Scanner</div>
+      <div class="nav-item" data-tab="watchlist"><span class="nav-icon">★</span> Watchlist</div>
+      <div class="nav-item" data-tab="reports"><span class="nav-icon">▦</span> Reports</div>
+      <div class="nav-item" data-tab="paper"><span class="nav-icon">◧</span> Paper Trading</div>
+      <div class="nav-item" data-tab="analytics"><span class="nav-icon">▲</span> Analytics</div>
+      <div class="nav-item" data-tab="settings"><span class="nav-icon">⚙</span> Settings</div>
+    </nav>
+    <div class="sidebar-footer">
+      Decision support only, not financial advice. Data via Yahoo Finance.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-sub" id="topbar-sub">Loading…</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span>+</span>
+          <input id="add-ticker-input" placeholder="Add ticker, e.g. NFLX" onkeydown="if(event.key==='Enter')addTickerFromSearch()">
+        </div>
+        <button class="icon-btn" onclick="refreshCurrentTab(true)" title="Refresh">⟳</button>
+        <button class="icon-btn theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
+        <button class="icon-btn" onclick="openAlerts()" title="Alerts">
+          🔔<span class="badge-dot" id="alert-badge" style="display:none">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section class="tab-view active" id="tab-dashboard">
+        <div class="grid-4" id="dash-stats"></div>
+        <div id="dash-toppick"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title-lg">Top 6 by score</h3></div>
+            <div id="dash-watchlist-mini" class="loading">Loading…</div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title-lg">Sector strength</h3><span class="section-sub" style="margin:0">Real-time, from sector ETFs</span></div>
+            <div id="dash-sectors" class="loading">Loading…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCANNER -->
+      <section class="tab-view" id="tab-scanner">
+        <p class="section-sub">Scans <span id="scanner-universe-size">…</span> stocks and crypto for top gainers, losers, unusual volume, and breakouts, not limited to your watchlist.</p>
+        <div class="panel" style="padding:0;overflow:hidden">
+          <div class="scanner-toolbar">
+            <div class="filter-tabs" style="margin-bottom:0">
+              <div class="filter-tab square active" data-filter="gainers">Top Gainers</div>
+              <div class="filter-tab square" data-filter="losers">Top Losers</div>
+              <div class="filter-tab square" data-filter="volume">Unusual Volume</div>
+              <div class="filter-tab square" data-filter="breakouts">Bullish Breakouts</div>
+              <div class="filter-tab square" data-filter="breakdowns">Bearish Breakdowns</div>
+            </div>
+            <div class="signal-select-wrap">
+              <svg class="funnel-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+              <select id="signal-filter-select" class="signal-select">
+                <option value="all" selected>All signals</option>
+                <option value="Bullish">Bullish</option>
+                <option value="Bearish">Bearish</option>
+                <option value="Neutral">Neutral</option>
+              </select>
+            </div>
+          </div>
+          <div id="scanner-results" class="loading">Scanning the universe. First scan can take up to a minute…</div>
+        </div>
+      </section>
+
+      <!-- WATCHLIST -->
+      <section class="tab-view" id="tab-watchlist">
+        <p class="section-sub">Every asset you're tracking, fully AI-scored. Click any row for the full breakdown.</p>
+        <div class="panel" style="padding:0;overflow:hidden">
+          <div class="scanner-toolbar" style="justify-content:flex-end">
+            <div class="signal-select-wrap">
+              <svg class="funnel-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+              <select id="watchlist-signal-select" class="signal-select">
+                <option value="all" selected>All signals</option>
+                <option value="Bullish">Bullish</option>
+                <option value="Bearish">Bearish</option>
+                <option value="Neutral">Neutral</option>
+              </select>
+            </div>
+          </div>
+          <div id="watchlist-results" class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="tab-view" id="tab-reports">
+        <div class="reports-wrap">
+          <div class="timeline-tabs">
+            <div class="timeline-tab active" data-report="morning">🌅 Morning</div>
+            <div class="timeline-tab" data-report="afternoon">☀️ Afternoon</div>
+            <div class="timeline-tab" data-report="evening">🌙 Evening</div>
+          </div>
+          <div id="report-results" class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- PAPER TRADING -->
+      <section class="tab-view" id="tab-paper">
+        <p class="section-sub">Track hypothetical positions against real live prices, with no real money and no broker connection.</p>
+        <div class="grid-4" id="paper-stats"></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Open positions</h3></div>
+          <div id="paper-open" class="loading">Loading…</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Closed positions</h3></div>
+          <div id="paper-closed" class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="tab-view" id="tab-analytics">
+        <p class="section-sub">Based on your paper trading history.</p>
+        <div class="grid-4" id="analytics-stats"></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Equity curve (cumulative % P/L)</h3></div>
+          <canvas id="equity-chart" height="90"></canvas>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="tab-view" id="tab-settings">
+        <p class="section-sub">Manage your watchlist and see which data sources are live.</p>
+        <div class="grid-2">
+          <div class="panel settings-form">
+            <div class="panel-head"><h3>Add to watchlist</h3></div>
+            <label>Ticker (Yahoo Finance symbol)</label>
+            <input id="settings-ticker" placeholder="e.g. NFLX or DOGE-USD">
+            <label>Asset class</label>
+            <select id="settings-asset-class"><option value="stock">Stock</option><option value="crypto">Crypto</option></select>
+            <button class="btn" onclick="addTickerFromSettings()">Add to watchlist</button>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Data sources</h3></div>
+            <div id="data-sources-list" style="display:flex;flex-direction:column;gap:10px">
+              <div class="loading">Loading…</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Signal detail modal -->
+<div class="modal-overlay" id="signal-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div id="modal-body">Loading…</div>
+  </div>
+</div>
+
+<!-- Alerts modal -->
+<div class="modal-overlay" id="alerts-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAlertsModal()">&times;</button>
+    <h3 style="margin-top:0">Alerts</h3>
+    <div id="alerts-body">Loading…</div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
